@@ -11,7 +11,7 @@ $pdo = new PDO("mysql:host=$host;dbname=$dbname", $user, $pass);
 // Get the token from POST
 $id_token = $_POST['token'];
 
-$client = new Google_Client(['client_id' => 'YOUR_CLIENT_ID.apps.googleusercontent.com']);
+$client = new Google_Client(['client_id' => '1079405364960-qrq68tlfmlq3ud5krvmd0abn0ih9oh6m.apps.googleusercontent.com']);
 $payload = $client->verifyIdToken($id_token);
 
 if ($payload) {
