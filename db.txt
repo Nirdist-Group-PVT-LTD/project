@@ -40,3 +40,34 @@ Database Requirements:
            ALTER TABLE tbl_users ADD COLUMN password VARCHAR(250) NOT NULL AFTER email;
 
            cart table, product table, customer with foreign_key
+
+CREATE DATABASE miky_moo;
+
+CREATE TABLE user(
+    uid INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    uname VARCHAR(30) NOT NULL,
+    uemail VARCHAR(100) NOT NULL,
+    uaddress VARCHAR(250) NULL,
+    uphone VARCHAR(20) NULL,
+    photo VARCHAR(50) NULL,
+    password VARCHAR(250) NOT NULL,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    status BOOLEAN NOT NULL
+) ;
+
+CREATE TABLE product(
+    pid VARCHAR(100) PRIMARY KEY NOT NULL,
+    pname VARCHAR(150) NOT NULL,
+    pdis VARCHAR(250) NOT NULL,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    status BOOLEAN NOT NULL
+) ;
+
+CREATE TABLE pimag(
+    img_id VARCHAR(250) PRIMARY KEY NOT NULL,
+    pid VARCHAR(100),
+    img_path VARCHAR(250)
+) ;
+

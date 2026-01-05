@@ -1,0 +1,77 @@
+CREATE TABLE tbl_users (
+    id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    fullname VARCHAR(30) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(250) NOT NULL,
+    address VARCHAR(250),
+    phone VARCHAR(20),
+    photo VARCHAR(50),
+    role ENUM('customer','admin') DEFAULT 'customer' NOT NULL, -- 👈 role-based permission
+    created_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_by INT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+    status BOOLEAN NOT NULL
+);
+
+
+CREATE TABLE tbl_products (
+    pid VARCHAR(100) PRIMARY KEY NOT NULL,
+    pname VARCHAR(150) NOT NULL,
+    pdis VARCHAR(250) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    category_id INT,
+    created_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_by INT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+    status BOOLEAN NOT NULL
+);
+
+
+CREATE TABLE tbl_product_images (
+    img_id VARCHAR(250) PRIMARY KEY NOT NULL,
+    pid VARCHAR(100) NOT NULL,
+    img_path VARCHAR(250),
+    FOREIGN KEY (pid) REFERENCES tbl_products(pid) ON DELETE CASCADE
+);
+
+
+CREATE TABLE tbl_categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    category_name VARCHAR(100) NOT NULL,
+    status BOOLEAN NOT NULL
+);
+
+
+CREATE TABLE tbl_cart (
+    cart_id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    user_id INT NOT NULL,
+    pid VARCHAR(100) NOT NULL,
+    quantity INT NOT NULL,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES tbl_users(id) ON DELETE CASCADE,
+    FOREIGN KEY (pid) REFERENCES tbl_products(pid) ON DELETE CASCADE
+);
+
+
+CREATE TABLE tbl_orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    user_id INT NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES tbl_users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE tbl_order_items (
+    item_id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    order_id INT NOT NULL,
+    pid VARCHAR(100) NOT NULL,
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES tbl_orders(order_id) ON DELETE CASCADE,
+    FOREIGN KEY (pid) REFERENCES tbl_products(pid) ON DELETE CASCADE
+);
