@@ -36,7 +36,7 @@ include './connection.php';
                 <h3>Most Recent</h3>
                 <div class="recent">
                     <?php
-                    $recentStmt = $conn->prepare("SELECT pid, pname, price FROM tbl_products ORDER BY created_at DESC LIMIT 5");
+                    $recentStmt = $conn->prepare("SELECT pid, pname, price, quantity FROM tbl_products ORDER BY created_at DESC LIMIT 5");
                     $recentStmt->execute();
                     $recentRes = $recentStmt->get_result();
                     while ($r = $recentRes->fetch_assoc()):
@@ -52,16 +52,16 @@ include './connection.php';
                 <h3>All Products</h3>
                 <table class="products-table">
                     <thead>
-                        <tr><th>Product</th><th>Price</th><th>Actions</th></tr>
+                        <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                     <?php
                     if ($q !== '') {
                         $like = "%" . $q . "%";
-                        $stmt = $conn->prepare("SELECT pid, pname, price FROM tbl_products WHERE pname LIKE ? ORDER BY created_at DESC");
+                        $stmt = $conn->prepare("SELECT pid, pname, price, quantity FROM tbl_products WHERE pname LIKE ? ORDER BY created_at DESC");
                         $stmt->bind_param('s', $like);
                     } else {
-                        $stmt = $conn->prepare("SELECT pid, pname, price FROM tbl_products ORDER BY created_at DESC");
+                        $stmt = $conn->prepare("SELECT pid, pname, price, quantity FROM tbl_products ORDER BY created_at DESC");
                     }
                     $stmt->execute();
                     $res = $stmt->get_result();
@@ -70,6 +70,7 @@ include './connection.php';
                         <tr>
                             <td><?php echo htmlspecialchars($row['pname']); ?></td>
                             <td>PHP <?php echo htmlspecialchars($row['price']); ?></td>
+                            <td><?php echo htmlspecialchars($row['quantity'] ?? 0); ?></td>
                             <td>
                                 <a href="admin_product.php?edit=<?php echo urlencode($row['pid']); ?>">Edit</a>
                                 <a href="product_action.php?delete=<?php echo urlencode($row['pid']); ?>" onclick="return confirm('Delete this product?')">Delete</a>
@@ -105,7 +106,7 @@ include './connection.php';
                 $edit_images = [];
                 if (!empty($_GET['edit'])) {
                     $pid = $_GET['edit'];
-                    $stmt = $conn->prepare("SELECT pid, pname, pdis, price FROM tbl_products WHERE pid = ? LIMIT 1");
+                    $stmt = $conn->prepare("SELECT pid, pname, pdis, price, quantity FROM tbl_products WHERE pid = ? LIMIT 1");
                     $stmt->bind_param('s', $pid);
                     $stmt->execute();
                     $res = $stmt->get_result();
@@ -127,6 +128,8 @@ include './connection.php';
                     <input type="text" name="pname" required value="<?php echo htmlspecialchars($edit_product['pname'] ?? ''); ?>">
                     <label>Price</label>
                     <input type="number" step="0.01" name="price" required value="<?php echo htmlspecialchars($edit_product['price'] ?? ''); ?>">
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" min="0" value="<?php echo htmlspecialchars($edit_product['quantity'] ?? 0); ?>" <?php echo $editing ? '' : 'disabled'; ?>>
                     <label>Description</label>
                     <textarea name="pdis" required><?php echo htmlspecialchars($edit_product['pdis'] ?? ''); ?></textarea>
                     <label>Image (choose to add additional images)</label>

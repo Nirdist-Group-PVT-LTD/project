@@ -44,18 +44,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pname = trim($_POST['pname'] ?? '');
         $pdis = trim($_POST['pdis'] ?? '');
         $price = trim($_POST['price'] ?? '0');
+        $quantity = isset($_POST['quantity']) ? intval($_POST['quantity']) : null;
         $user = $_SESSION['user_id'];
 
         if ($pid === '') {
             // insert
             $pid = uniqid('p', true);
-            $stmt = $conn->prepare("INSERT INTO tbl_products (pid, pname, pdis, price, created_by, status) VALUES (?, ?, ?, ?, ?, 1)");
-            $stmt->bind_param('sssdi', $pid, $pname, $pdis, $price, $user);
+            // new products start with quantity 0 by default
+            $quantity = 0;
+            $stmt = $conn->prepare("INSERT INTO tbl_products (pid, pname, pdis, price, quantity, created_by, status) VALUES (?, ?, ?, ?, ?, ?, 1)");
+            $stmt->bind_param('sssdii', $pid, $pname, $pdis, $price, $quantity, $user);
             $stmt->execute();
         } else {
             // update
-            $stmt = $conn->prepare("UPDATE tbl_products SET pname = ?, pdis = ?, price = ?, updated_by = ? WHERE pid = ?");
-            $stmt->bind_param('ssdis', $pname, $pdis, $price, $user, $pid);
+            // if quantity not sent (disabled on create), preserve existing
+            if ($quantity === null) {
+                $qf = $conn->prepare("SELECT quantity FROM tbl_products WHERE pid = ? LIMIT 1");
+                $qf->bind_param('s', $pid);
+                $qf->execute();
+                $qrow = $qf->get_result()->fetch_assoc();
+                $quantity = $qrow['quantity'] ?? 0;
+            }
+            $stmt = $conn->prepare("UPDATE tbl_products SET pname = ?, pdis = ?, price = ?, updated_by = ?, quantity = ? WHERE pid = ?");
+            $stmt->bind_param('ssdiis', $pname, $pdis, $price, $user, $quantity, $pid);
             $stmt->execute();
             // handle removed images
             if (!empty($_POST['remove_images']) && is_array($_POST['remove_images'])) {
