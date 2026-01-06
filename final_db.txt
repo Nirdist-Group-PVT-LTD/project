@@ -26,6 +26,7 @@ CREATE TABLE tbl_products (
     updated_by INT,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     status BOOLEAN NOT NULL
+    quantity INT NOT NULL DEFAULT 0;
 );
 
 
