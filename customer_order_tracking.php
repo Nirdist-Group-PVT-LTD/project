@@ -25,7 +25,7 @@ try {
 // handle address change submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_address'])) {
     try {
-        $new = mysqli_real_escape_string($conn, $_POST['faddress'] ?? '');
+        $new = mysqli_real_escape_string($conn, $_POST['address'] ?? '');
         $uid = (int) $_SESSION['user_id'];
         $upd = mysqli_query($conn, "UPDATE tbl_users SET address='$new' WHERE id=$uid");
         if ($upd) {
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_address'])) {
         error_log('DB error updating customer address: ' . $e->getMessage());
         $_SESSION['message'] = 'Error updating address';
     }
-    header('Location: customer_dashboard.php');
+    header('Location: customer_order_tracking.php');
     exit();
 }
 
@@ -125,6 +125,26 @@ if (!empty($recent_orders)) {
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>Customer Dashboard</title>
     <link rel="stylesheet" href="./main.css">
+    <style>
+    /* Inline CSS for order-tracking layout */
+    .cust_dash{margin:18px 0}
+    .cust_dash .field-group{display:flex;gap:8px;align-items:center}
+    .cust_dash label{min-width:60px;color:#666}
+    .cust_dash input[type="text"]{padding:8px;border:1px solid #ddd;border-radius:4px;width:320px}
+    .order_stat, .rec_order{margin:18px 0}
+    .order_stat ul, .rec_order ul{list-style:none;padding:0;margin:0}
+    .order_stat li:first-child, .rec_order li:first-child{font-weight:700;margin-bottom:8px}
+    .ordered_items{margin-top:12px}
+    .items-grid{display:flex;flex-wrap:wrap;gap:12px}
+    .item-card{width:140px;border:1px solid #e9e9e9;padding:8px;border-radius:6px;background:#fff}
+    .prod-img{width:100%;height:80px;object-fit:cover;background:#f0f0f0}
+    .prod-img.placeholder{display:flex;align-items:center;justify-content:center;height:80px;color:#999}
+    .prod-meta{padding-top:6px}
+    .prod-name{font-size:13px;font-weight:600}
+    .prod-price{font-size:13px;color:#333}
+    .btn{display:inline-block;padding:6px 10px;background:#2196F3;color:#fff;text-decoration:none;border-radius:4px;font-size:12px}
+    @media(max-width:720px){.cust_dash .field-group{flex-direction:column;align-items:flex-start}.cust_dash input[type="text"]{width:100%}}
+    </style>
 </head>
 
 <body>
@@ -138,8 +158,8 @@ if (!empty($recent_orders)) {
                 <h1>User Dashboard</h1>
                 <ul>
                     <li><a href="customer_dashboard.php">Dashboard</a></li>
-                    <li><a href="customer_order.php">Delivery</a></li>
-                    <li><a href="customer_ordertracking.php">Product</a></li>
+                    <li><a href="customer_order.php">Order</a></li>
+                    <li><a href="customer_ordertracking.php">Order Tracking</a></li>
                     <li><a href="customer_report.php">Report</a></li>
                     <li><a href="customer_profile.php">Profile</a></li>
                     <li><a href="customer_setting.php">Settings</a></li>
@@ -148,34 +168,42 @@ if (!empty($recent_orders)) {
             <div class="cust_dash">
                 <form action="#" method="post" name="user_form">
                     <div class="field-group">
-                        <label for="email">Address</label>
-                        <input type="text" id="address" name="address"
-                            value="<?php echo htmlspecialchars($address_value); ?>">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" name="address" value="<?php echo htmlspecialchars($address_value); ?>">
                     </div>
                     <button type="submit" name="change_address" class="btn">change address</button>
                 </form>
             </div>
+
             <div class="order_stat">
-                <ul>
-                    <li>Order Status</li>
+                <h3>Order Status</h3>
+                <?php if (!empty($status_counts)): ?>
                     <ul>
-                        <li>Order Id : <?php echo (int) $order_id; ?> </li>
-                        <li>Product Name : <?php echo (string) $product_name; ?> </li>
-                        <li>Order Status : <?php echo (string) $order_status; ?> </li>
+                        <?php foreach ($status_counts as $st => $cnt): ?>
+                            <li><?php echo htmlspecialchars($st); ?> : <?php echo (int)$cnt; ?></li>
+                        <?php endforeach; ?>
                     </ul>
-                </ul>
+                <?php else: ?>
+                    <p>No orders yet.</p>
+                <?php endif; ?>
             </div>
+
             <div class="rec_order">
-                <ul>
-                    <li>Recent Orders</li>
-                    <ul>
-                        <li>Id : <?php echo (int) $order_id; ?> </li>
-                        <li>Product Name : <?php echo (string) $product_name; ?> </li>
-                        <li>Order Status : <?php echo (string) $order_status; ?> </li>
-                        <li>Quantity : <?php echo (int) $quantity; ?> </li>
-                    </ul>
-                </ul>
+                <h3>Recent Orders</h3>
+                <?php if (!empty($recent_orders)): ?>
+                    <?php foreach ($recent_orders as $ro): ?>
+                        <div class="recent-order-item">
+                            <strong>Order #<?php echo (int)$ro['order_id']; ?></strong>
+                            <div>Status: <?php echo htmlspecialchars($ro['status']); ?></div>
+                            <div>Total: <?php echo htmlspecialchars($ro['total_amount']); ?></div>
+                            <div>Date: <?php echo htmlspecialchars($ro['created_at']); ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p>No recent orders.</p>
+                <?php endif; ?>
             </div>
+
             <div class="ordered_items">
                 <h3>Items in Recent Orders</h3>
                 <?php if (!empty($recent_orders)): ?>

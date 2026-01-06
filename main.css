@@ -16,3 +16,13 @@ body{font-family:Arial,Helvetica,sans-serif;color:#333;background:#f7f7f7;margin
 .prod-img.placeholder{display:flex;align-items:center;justify-content:center;height:80px;color:#999}
 .recent-order-item{border-bottom:1px dashed #eaeaea;padding:8px 0}
 @media(max-width:720px){.report-cards{flex-direction:column}}
+
+/* Tabs / menu styles (horizontal) */
+.tabs{display:flex;gap:28px;margin:18px 0 12px 0;padding:0}
+.tabs a{color:#2b87d8;text-decoration:none;padding:6px 0;font-weight:500}
+.tabs a.active{color:#0b66c3;border-bottom:3px solid #0b66c3;padding-bottom:6px}
+.tabs a:hover{color:#0b66c3}
+
+/* small adjustments for report header */
+.report h2{color:#2b87d8;margin:0 0 8px 0}
+.report .report-cards{margin-top:12px}

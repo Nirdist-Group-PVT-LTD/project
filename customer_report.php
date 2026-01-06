@@ -145,17 +145,6 @@ if (!empty($recent_orders)) {
             <div class="logou">
                 <a href="logout.php" class="text-link">Logout &rarr;</a>
             </div>
-            <div class="option_admin">
-                <h1>User Dashboard</h1>
-                <ul>
-                    <li><a href="customer_dashboard.php">Dashboard</a></li>
-                    <li><a href="customer_order.php">Delivery</a></li>
-                    <li><a href="customer_ordertracking.php">Product</a></li>
-                    <li><a href="customer_report.php">Report</a></li>
-                    <li><a href="customer_profile.php">Profile</a></li>
-                    <li><a href="customer_setting.php">Settings</a></li>
-                </ul>
-            </div>
             <!-- Report section (cards) -->
             <section class="report">
                 <h2>Customer Dashboard</h2>
